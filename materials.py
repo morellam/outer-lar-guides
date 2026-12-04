@@ -42,7 +42,7 @@ def build_PMMA_optical_properties():
 
 def build_PMMA_BBT_optical_properties(BBT_concentration):
     """Optical properties of PMMA doped with BBT (relative concentration > 0)."""
-    wl = np.arange(600, 279, -1) 
+    wl = np.arange(600, 99, -1)
 
     WLS_scint_spectrum = _load_array_from_txt("data/BBT_emiss_spectrum.txt")
     WLS_abs = _load_wls_abs(BBT_concentration)
@@ -51,13 +51,13 @@ def build_PMMA_BBT_optical_properties(BBT_concentration):
     wls_vals = WLS_abs[idx_wls]
 
     # BBT below 430 nm, transparent above
-    WLSABS = np.where(wl < 430, wls_vals, 1000.0)
+    WLSABS = np.where((wl >= 260) & (wl < 430), wls_vals, 1000.0)
 
     idx_scint = np.clip(wl - 380, 0, len(WLS_scint_spectrum) - 1)
     SCINT = np.where(wl >= 380, WLS_scint_spectrum[idx_scint], 0.0)
 
     # BBT attenuation above 430 nm, intrinsic PMMA below
-    ABS = np.where(wl >= 430, wls_vals, _pmma_intrinsic_abs_length(wl))
+    ABS = np.where(wl < 260, 1000.0, np.where( wl >= 430, wls_vals, _pmma_intrinsic_abs_length(wl)))
 
     RAYLEIGH = _pmma_rayleigh_length(wl)
 
